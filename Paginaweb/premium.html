@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exclusivos - TOY SALE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/styles for premium.css">
+    <link rel="stylesheet" href="styles/modal.css">\n    <link rel="stylesheet" href="styles/footer.css">
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="search-container">
+        <input type="text" placeholder="Buscar en exclusivos...">
+        <span style="cursor:pointer">🔍</span>
+    </div>
+    <div class="auth-buttons">
+        <button onclick="toggleModal('loginModal')">Iniciar Sesión</button>
+        <button onclick="toggleModal('loginModal')" style="background: var(--y-gold); color: black;">Registrarse</button>
+    </div>
+</div>
+
+<header>
+    <a href="Pagina principal.html" class="logo-box">
+        <img src="logo.png" alt="Toy Sale Logo" class="logo-img-original">
+    </a>
+    <nav>
+        <ul>
+            <li><button onclick="location.href='Pagina principal.html'">Inicio</button></li>
+            <li><button onclick="location.href='catalogo.html'">Colección</button></li>
+            <li><button class="active" style="border-color: var(--y-gold); color: var(--y-dark);">Exclusivos</button></li>
+            <li><button onclick="location.href='ubicacion.html'">Visítanos</button></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="premium-page">
+    <div class="premium-header">
+        <h1>✨ Colección Premium de Toy Sale ✨</h1>
+        <p>Piezas exclusivas seleccionadas con pasión desde Chimaltenango. Cada artículo es auténtico, único y certificado. Calidad que trasciende generaciones.</p>
+    </div>
+
+    <div class="premium-grid">
+        <div class="premium-card">
+            <img src="Img/Autos.png" alt="Super Car Edición Oro" class="card-image">
+            <h2>Super Car Edición Oro</h2>
+            <p>Escala 1:10 con detalles en baño de oro real, motor funcional y caja de presentación de lujo.</p>
+            <div class="stock">Stock: Solo 5 unidades disponibles</div>
+            <p class="price">$299.99</p>
+            <button class="btn-reserve" onclick="reserveItem('Super Car Edición Oro', 299.99)">Reservar Ahora</button>
+        </div>
+
+        <div class="premium-card">
+            <img src="Img/Juegos.png" alt="Consola Retro Pro" class="card-image">
+            <h2>Consola Retro Pro</h2>
+            <p>Incluye 5000 juegos clásicos, acabados en fibra de carbono y pantalla HD. Edición limitada 2026.</p>
+            <div class="stock">Stock: Solo 8 unidades disponibles</div>
+            <p class="price">$180.50</p>
+            <button class="btn-reserve" onclick="reserveItem('Consola Retro Pro', 180.50)">Reservar Ahora</button>
+        </div>
+
+        <div class="premium-card">
+            <img src="Img/Auto_de_carreras.png" alt="Collar Diamante Certificado" class="card-image">
+            <h2>Collar Diamante Certificado</h2>
+            <p>Oro 18K con diamante natural certificado. Diseño exclusivo con cadena de platino. Joyería de inversión.</p>
+            <div class="stock">Stock: Solo 3 unidades disponibles</div>
+            <p class="price">$1,299.00</p>
+            <button class="btn-reserve" onclick="reserveItem('Collar Diamante', 1299.00)">Reservar Ahora</button>
+        </div>
+
+        <div class="premium-card">
+            <img src="Img/Peluches_Sonic.png" alt="Set Teatro Vintage Deluxe" class="card-image">
+            <h2>Set Teatro Vintage Deluxe</h2>
+            <p>Teatro de madera maciza con accesorios de época, marionetas de colección y decoración hand-made.</p>
+            <div class="stock">Stock: Solo 2 unidades disponibles</div>
+            <p class="price">$549.99</p>
+            <button class="btn-reserve" onclick="reserveItem('Teatro Vintage', 549.99)">Reservar Ahora</button>
+        </div>
+
+        <div class="premium-card">
+            <img src="Img/Oso.png" alt="Reloj Mecánico Clásico" class="card-image">
+            <h2>Reloj Mecánico Clásico</h2>
+            <p>Mecanismo suizo, acero inoxidable, resistencia al agua. Estuche de presentación con certificado.</p>
+            <div class="stock">Stock: Solo 6 unidades disponibles</div>
+            <p class="price">$899.50</p>
+            <button class="btn-reserve" onclick="reserveItem('Reloj Mecánico', 899.50)">Reservar Ahora</button>
+        </div>
+
+        <div class="premium-card">
+            <img src="Img/Hotweels.png" alt="Helicóptero Rc Premium" class="card-image">
+            <h2>Helicóptero Rc Premium</h2>
+            <p>Control remoto profesional, cámara 4K, batería de larga duración. Para coleccionistas y profesionales.</p>
+            <div class="stock">Stock: Solo 4 unidades disponibles</div>
+            <p class="price">$749.99</p>
+            <button class="btn-reserve" onclick="reserveItem('Helicóptero RC', 749.99)">Reservar Ahora</button>
+        </div>
+    </div>
+</main>
+
+<div id="loginModal" class="modal" onclick="if(event.target==this) toggleAuthModal()">
+    <div class="auth-modal-content">
+        <div class="auth-tabs">
+            <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">🔐 Iniciar Sesión</button>
+            <button class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">📝 Registrarse</button>
+        </div>
+
+        <div class="auth-form active" id="loginForm">
+            <input type="text" id="loginUser" placeholder="Usuario">
+            <input type="password" id="loginPass" placeholder="Contraseña">
+            <button onclick="handleLogin()">Entrar</button>
+            <p>¿No tienes cuenta? Usa el tab "Registrarse"</p>
+        </div>
+
+        <div class="auth-form" id="registerForm">
+            <input type="text" id="regUser" placeholder="Nombre de usuario (mín 3 caracteres)">
+            <input type="email" id="regEmail" placeholder="Tu correo electrónico">
+            <input type="password" id="regPass" placeholder="Contraseña (mín 6 caracteres)">
+            <button onclick="handleRegister()">Crear Cuenta</button>
+            <p>La solicitud será revisada por un administrador</p>
+        </div>
+    </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+    function reserveItem(name, price) {
+        alert(`✓ Reserva solicitada para "${name}" por $${price}\n\nNos contactaremos pronto para confirmar.`);
+    }
+</script>
+
+<footer>
+    <div class="footer-col">
+        <h4>🎁 Toy Sale</h4>
+        <p>Haciendo del mundo un lugar más divertido, un juguete a la vez. Calidad y seguridad garantizada desde 2010.</p>
+        <p>Ofrecemos juguetes educativos y joyería premium para todas las edades.</p>
+    </div>
+    <div class="footer-col">
+        <h4>📋 Enlaces Útiles</h4>
+        <p>→ Sobre Nosotros</p>
+        <p>→ Políticas de Envío</p>
+        <p>→ Garantía de Fábrica</p>
+        <p>→ Preguntas Frecuentes</p>
+        <p>→ Cambios y Devoluciones</p>
+    </div>
+    <div class="footer-col">
+        <h4>📞 Contacto</h4>
+        <p>Email: info@toysale.com</p>
+        <p>Tel: +1 (555) 123-4567</p>
+        <p>Horario: Lun-Vie 8AM-6PM</p>
+        <p>Sábado: 9AM-4PM</p>
+        <p>Domingo: Cerrado</p>
+    </div>
+    <div class="footer-col">
+        <h4>📱 Síguenos</h4>
+        <p>🌐 Facebook: @toysale</p>
+        <p>📷 Instagram: @toysale_official</p>
+        <p>🐦 Twitter: @toy_sale</p>
+        <p>▶️ YouTube: Toy Sale Channel</p>
+    </div>
+    <div class="footer-col">
+        <h4>💌 Newsletter</h4>
+        <p>Recibe ofertas exclusivas y novedades cada semana.</p>
+        <input type="email" placeholder="Tu email">
+        <button>Suscribirse</button>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 Toy Sale Global Inc | Andy Tubac. Todos los derechos reservados.</p>
+        <p>→ Términos de Servicio | Política de Privacidad | Política de Cookies</p>
+    </div> 
+</footer>
+
+</body>
+</html>

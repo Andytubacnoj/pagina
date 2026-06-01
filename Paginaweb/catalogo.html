@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - TOY SALE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/styles for catalogo.css">
+    <link rel="stylesheet" href="styles/shd-modal-styles.css">
+    <style>
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .auth-modal-content { background: var(--bg-dark); padding: 30px; border-radius: 10px; width: 90%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.9); }
+        .auth-tabs { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 2px solid #444; }
+        .auth-tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; border: none; background: none; color: #aaa; font-weight: bold; border-bottom: 3px solid transparent; transition: all 0.3s; }
+        .auth-tab.active { color: var(--y-main); border-bottom-color: var(--y-main); }
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+        .auth-form input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #555; border-radius: 5px; background: #1a1a1a; color: var(--text-light); font-family: 'Montserrat', sans-serif; }
+        .auth-form button { width: 100%; padding: 12px; background: var(--y-gold); color: black; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: all 0.3s; }
+        .auth-form button:hover { background: var(--y-main); transform: scale(1.02); }
+        .auth-form p { text-align: center; color: #aaa; font-size: 0.85rem; margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Buscar juguetes o joyas...">
+        <span onclick="searchProducts()" style="cursor:pointer">🔍</span>
+    </div>
+    <div class="auth-buttons">
+        <button onclick="toggleModal('loginModal')">Iniciar Sesión</button>
+        <button onclick="toggleModal('loginModal')" style="background: var(--y-gold); color: black;">Registrarse</button>
+    </div>
+</div>
+
+<header>
+    <a href="Pagina principal.html" class="logo-box">
+        <img src="logo.png" alt="Toy Sale Logo" class="logo-img-original">
+    </a>
+    <nav>
+        <ul>
+            <li><button onclick="location.href='Pagina principal.html'">Inicio</button></li>
+            <li><button class="active" style="border-color: var(--y-gold); color: var(--y-dark);">Colección</button></li>
+            <li><button onclick="openExclusivosModal()">Exclusivos</button></li>
+            <li><button onclick="location.href='ubicacion.html'">Visítanos</button></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="catalog-container">
+    <h2>🎉 ¡BIENVENIDO A TOY SALE! 🇬🇹</h2>
+    <p style="text-align: center; color: #F57F17; font-size: 1.1rem; margin-bottom: 2rem; font-weight: 700;">La Juguetería #1 de Guatemala - Diversión Garantizada</p>
+    
+    <div class="filter-tags">
+        <span class="tag active" onclick="filterCategory('todos', this)">🎯 TODOS</span>
+        <span class="tag" onclick="filterCategory('juguetes', this)">🧸 JUGUETES</span>
+        <span class="tag" onclick="filterCategory('joyeria', this)">💎 JOYERÍA</span>
+        <span class="tag" onclick="filterCategory('sets', this)">🎁 SETS</span>
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+        
+    </div>
+</main>
+
+
+<div id="loginModal" class="modal" onclick="if(event.target==this) toggleAuthModal()">
+    <div class="auth-modal-content">
+        <div class="auth-tabs">
+            <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">🔐 Iniciar Sesión</button>
+            <button class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">📝 Registrarse</button>
+        </div>
+
+        
+        <div class="auth-form active" id="loginForm">
+            <input type="text" id="loginUser" placeholder="Usuario">
+            <input type="password" id="loginPass" placeholder="Contraseña">
+            <button onclick="handleLogin()">Entrar</button>
+            <p>¿No tienes cuenta? Usa el tab "Registrarse"</p>
+        </div>
+
+        
+        <div class="auth-form" id="registerForm">
+            <input type="text" id="regUser" placeholder="Nombre de usuario (mín 3 caracteres)">
+            <input type="email" id="regEmail" placeholder="Tu correo electrónico">
+            <input type="password" id="regPass" placeholder="Contraseña (mín 6 caracteres)">
+            <button onclick="handleRegister()">Crear Cuenta</button>
+            <p>La solicitud será revisada por un administrador</p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-col">
+        <h4 style="color: var(--y-main);">🎁 Toy Sale</h4>
+        <p>Haciendo del mundo un lugar más divertido, un juguete a la vez. Calidad y seguridad garantizada desde 2010.</p>
+        <p style="margin-top: 1rem; font-size: 0.85rem; color: #888;">Ofrecemos juguetes educativos y joyería premium para todas las edades.</p>
+    </div>
+    <div class="footer-col">
+        <h4>📋 Enlaces Útiles</h4>
+        <p>→ Sobre Nosotros</p>
+        <p>→ Políticas de Envío</p>
+        <p>→ Garantía de Fábrica</p>
+        <p>→ Preguntas Frecuentes</p>
+        <p>→ Cambios y Devoluciones</p>
+    </div>
+    <div class="footer-col">
+        <h4>📞 Contacto</h4>
+        <p>Email: info@toysale.com</p>
+        <p>Tel: +1 (555) 123-4567</p>
+        <p>Horario: Lun-Vie 8AM-6PM</p>
+        <p>Sábado: 9AM-4PM</p>
+        <p>Domingo: Cerrado</p>
+    </div>
+    <div class="footer-col">
+        <h4>📱 Síguenos</h4>
+        <p>🌐 Facebook: @toysale</p>
+        <p>📷 Instagram: @toysale_official</p>
+        <p>🐦 Twitter: @toy_sale</p>
+        <p>▶️ YouTube: Toy Sale Channel</p>
+    </div>
+    <div class="footer-col">
+        <h4>💌 Newsletter</h4>
+        <p>Recibe ofertas exclusivas y novedades cada semana.</p>
+        <input type="email" placeholder="Tu email" style="width: 100%; padding: 10px; border-radius: 5px; border: none; margin-top: 10px;">
+        <button style="width: 100%; padding: 10px; margin-top: 10px; background: var(--y-main); border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: black;">Suscribirse</button>
+    </div>
+    <div style="grid-column: 1 / -1; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem; margin-top: 2rem;">
+        <p style="margin-bottom: 1rem;">&copy; 2026 Toy Sale Global Inc | Andy Tubac. Todos los derechos reservados.</p>
+        <p style="font-size: 0.85rem; color: #888;">→ <span style="cursor: pointer; hover: text-decoration: underline;">Términos de Servicio</span> | <span style="cursor: pointer;">Política de Privacidad</span> | <span style="cursor: pointer;">Política de Cookies</span></p>
+    </div> 
+</footer>
+
+
+<div id="exclusivosModal" class="exclusivos-modal" onclick="if(event.target==this) closeExclusivosModal()">
+    <div class="exclusivos-modal-content">
+        <button class="close-exclusivos-btn" onclick="closeExclusivosModal()">✕</button>
+        
+        <div class="shd-container">
+            <header class="shd-header">
+                <nav class="shd-nav">
+                    <div class="left-links">
+                        <span class="dd">
+                            <a href="#" class="op">TIENDA</a>
+                            <ul class="dd-menu" aria-label="Submenú TIENDA">
+                                <li><a href="#">Novedades</a></li>
+                                <li><a href="#">Colecciones</a></li>
+                                <li><a href="#">Ofertas</a></li>
+                            </ul>
+                        </span>
+                        <span class="dd">
+                            <a href="#" class="op">REGALOS</a>
+                            <ul class="dd-menu" aria-label="Submenú REGALOS">
+                                <li><a href="#">Para ella</a></li>
+                                <li><a href="#">Para él</a></li>
+                                <li><a href="#">Tarjetas regalo</a></li>
+                            </ul>
+                        </span>
+                    </div>
+                    <a href="#" class="logo-box"><img src="logo2.jpeg" alt="SHINE DIAMONS" class="logo-shd"></a>
+                    <div class="right-links">
+                        <span class="dd">
+                            <a href="#" class="op">NOSOTROS</a>
+                            <ul class="dd-menu" aria-label="Submenú NOSOTROS">
+                                <li><a href="#">Historia</a></li>
+                                <li><a href="#">Materiales</a></li>
+                                <li><a href="#">Contacto</a></li>
+                            </ul>
+                        </span>
+                        <span class="dd">
+                            <a href="#" class="op">BUSCAR</a>
+                            <ul class="dd-menu" aria-label="Submenú SEARCH">
+                                <li><input class="SCHIn" type="text" placeholder="Buscar.."><button type="submit" class="BTin">SEARCH</button></li>
+                            </ul>
+                        </span>
+                    </div>
+                </nav>
+            </header>
+            
+            <div class="linCS"></div>
+
+            <div class="categories">
+                <div class="category"><img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=200&h=200&fit=crop" alt="Anillos"></div>
+                <div class="category"><img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=200&h=200&fit=crop" alt="Collares"></div>
+                <div class="category"><img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=200&h=200&fit=crop" alt="Aretes"></div>
+                <div class="category"><img src="https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=200&h=200&fit=crop" alt="Relojes"></div>
+                <div class="category"><img src="https://images.unsplash.com/photo-1515562141207-6811bcdd336c?w=200&h=200&fit=crop" alt="Pulseras"></div>
+                <div class="category"><img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=200&h=200&fit=crop" alt="Pendientes"></div>
+            </div>
+
+            <div class="main-content">
+                <div style="flex: 1; min-width: 300px; text-align: center;">
+                    <h2 class="tituloP">✨ COLECCIÓN EXCLUSIVA ✨</h2>
+                    <p>Joyería de lujo que te acompaña en cada momento especial. Diseños únicos con garantía de por vida.</p>
+                    <p style="color: #6b41bf; font-weight: bold;">¡Calidad Certificada</p>
+                    <a href="#" class="btn">DESCUBRIR</a>
+                </div>
+            </div>
+
+            <section class="joyas-section">
+                <div class="joyas-content">
+                    <div class="joya-col">
+                        <h2>💎 GARANTÍA DE POR VIDA</h2>
+                        <p>Respaldamos cada una de nuestras piezas con una garantía de por vida que cubre cualquier defecto de fabricación.</p>
+                    </div>
+                    <div class="joya-col">
+                        <h2>✨ CALIDAD CERTIFICADA</h2>
+                        <p>Todas nuestras joyas son elaboradas a mano bajo estrictos estándares éticos y procesos de alta precisión.</p>
+                    </div>
+                    <div class="joya-col">
+                        <h2>💍 REAJUSTE GRATUITO</h2>
+                        <p>Ofrecemos un reajuste gratuito del tamaño de tu anillo durante el primer año posterior a la compra.</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="NCPT">
+                <h1>✨ COLECCIÓN DE LUJO ✨</h1>
+                <div class="cards-container">
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500&h=450&fit=crop" alt="Diseño Exclusivo">
+                        <div class="card-overlay">
+                            <h3>Diseño Exclusivo</h3>
+                            <p>Preciosidad artesanal.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=500&h=450&fit=crop" alt="Elegancia Moderna">
+                        <div class="card-overlay">
+                            <h3>Elegancia Moderna</h3>
+                            <p>Lujo y minimalismo.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=500&h=450&fit=crop" alt="Tradición">
+                        <div class="card-overlay">
+                            <h3>Tradición</h3>
+                            <p>Herencia clásica.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=500&h=450&fit=crop" alt="Personalización">
+                        <div class="card-overlay">
+                            <h3>Personalización</h3>
+                            <p>Cada detalle para ti.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1515562141207-6811bcdd336c?w=500&h=450&fit=crop" alt="Exclusividad">
+                        <div class="card-overlay">
+                            <h3>Exclusividad</h3>
+                            <p>Ediciones limitadas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+    function toggleModal(id) {
+        const modal = document.getElementById(id);
+        modal.classList.toggle('active');
+    }
+
+    function toggleAuthModal() {
+        document.getElementById('loginModal').classList.remove('active');
+    }
+
+    function switchAuthTab(type) {
+        if(type === 'login') {
+            document.getElementById('loginTab').classList.add('active');
+            document.getElementById('registerTab').classList.remove('active');
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('registerForm').classList.remove('active');
+        } else {
+            document.getElementById('loginTab').classList.remove('active');
+            document.getElementById('registerTab').classList.add('active');
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.add('active');
+        }
+    }
+
+    function handleLogin() {
+        const user = document.getElementById('loginUser').value;
+        if(user.length > 0) {
+            alert(`✓ ¡Bienvenido ${user}!`);
+            toggleModal('loginModal');
+        } else {
+            alert('Por favor, ingresa tu usuario');
+        }
+    }
+
+    function handleRegister() {
+        const user = document.getElementById('regUser').value;
+        const email = document.getElementById('regEmail').value;
+        const pass = document.getElementById('regPass').value;
+        
+        if(user.length < 3) {
+            alert('El usuario debe tener al menos 3 caracteres');
+            return;
+        }
+        if(email.length === 0) {
+            alert('Por favor, ingresa tu correo');
+            return;
+        }
+        if(pass.length < 6) {
+            alert('La contraseña debe tener al menos 6 caracteres');
+            return;
+        }
+        alert('✓ Solicitud enviada. Un administrador revisará tu cuenta pronto.');
+        toggleModal('loginModal');
+    }
+
+    const productos = [
+        { id: 1, nombre: "Muñecas Fashionistas", precio: 35.99, cat: "juguetes", img: "Img/Muü0è9eca Fashion.png", isNew: true },
+        { id: 2, nombre: "Peluches Sonic Premium", precio: 42.50, cat: "juguetes", img: "Img/Peluches_Sonic.png" },
+        { id: 3, nombre: "Set de Autos Deportivos", precio: 55.00, cat: "juguetes", img: "Img/Auto_de_carreras.png", isPopular: true },
+        { id: 4, nombre: "Colección Hot Wheels", precio: 38.00, cat: "juguetes", img: "Img/Hotweels.png" },
+        { id: 5, nombre: "Oso de Peluche Gigante", precio: 48.99, cat: "juguetes", img: "Img/Oso.png", isNew: true },
+        { id: 6, nombre: "Muñecas Clásicas", precio: 32.00, cat: "juguetes", img: "Img/Muü0è9ecas.png" },
+        { id: 7, nombre: "Autos de Juguete", precio: 28.50, cat: "juguetes", img: "Img/Autos.png", isPopular: true },
+        { id: 8, nombre: "Juegos de Mesa Premium", precio: 45.00, cat: "juguetes", img: "Img/Juegos.png" },
+    ];
+
+    let currentCategory = 'todos';
+
+    function renderProducts(lista) {
+        const grid = document.getElementById('productsGrid');
+        grid.innerHTML = lista.map(p => `
+            <div class="product-card">
+                ${p.isNew ? '<div class="badge-new">¡NUEVO!</div>' : ''}
+                ${p.isPopular ? '<div class="badge-popular">⭐ Popular</div>' : ''}
+                <div class="img-container">
+                    ${p.img ? `<img src="${p.img}" alt="${p.nombre}" class="product-img">` : `<div class="img-placeholder">${p.icon}</div>`}
+                </div>
+                <div class="info">
+                    ${p.esJoyeria ? '<span class="tag-jewel">💎 Joyería Premium</span>' : '<span class="tag-toy">🧸 Juguete</span>'}
+                    <h3>${p.nombre}</h3>
+                    <p class="product-desc">${p.esJoyeria ? 'Pieza exclusiva' : 'Diversión garantizada'}</p>
+                    <p class="product-price">Q${p.precio.toFixed(2)}</p>
+                    <button class="btn-cta" onclick="addToCart('${p.nombre}', ${p.precio})">
+                        <span>🛒 Comprar</span>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function filterCategory(cat, element) {
+        currentCategory = cat;
+        document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+        element.classList.add('active');
+        
+        const filtered = cat === 'todos' ? productos : productos.filter(p => p.cat === cat);
+        renderProducts(filtered);
+    }
+
+    function searchProducts() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = productos.filter(p => p.nombre.toLowerCase().includes(query));
+        renderProducts(filtered);
+    }
+
+    function addToCart(nombre, precio) {
+        alert(`✓ "${nombre}" añadido al carrito por $${precio}`);
+    }
+
+    // Cargar categoría de URL si existe
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('cat')) {
+        const cat = params.get('cat');
+        const tagElement = document.querySelector(`[onclick="filterCategory('${cat}', this)"]`);
+        if (tagElement) filterCategory(cat, tagElement);
+    } else {
+        renderProducts(productos);
+    }
+
+    // FUNCIONES PARA MODAL EXCLUSIVOS
+    function openExclusivosModal() {
+        const modal = document.getElementById('exclusivosModal');
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        initSHDFunctionality();
+    }
+
+    function closeExclusivosModal() {
+        const modal = document.getElementById('exclusivosModal');
+        modal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    // JAVASCRIPT DE SHD (SHINE DIAMONDS)
+    function initSHDFunctionality() {
+        const dds = Array.from(document.querySelectorAll('#exclusivosModal .dd'));
+
+        function closeAll(except = null){
+            dds.forEach(dd => {
+                if(dd !== except) dd.classList.remove('is-open');
+            });
+        }
+
+        dds.forEach(dd => {
+            const trigger = dd.querySelector('a.op');
+            const menu = dd.querySelector('.dd-menu');
+            if(!trigger || !menu) return;
+
+            trigger.setAttribute('aria-haspopup', 'true');
+            trigger.setAttribute('aria-expanded', 'false');
+
+            trigger.addEventListener('click', (e) => {
+                e.preventDefault();
+                const willOpen = !dd.classList.contains('is-open');
+                closeAll(dd);
+                dd.classList.toggle('is-open', willOpen);
+                trigger.setAttribute('aria-expanded', String(willOpen));
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if(!e.target.closest('#exclusivosModal .dd')) closeAll();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'Escape') closeAll();
+        });
+
+        dds.forEach(dd => {
+            const trigger = dd.querySelector('a.op');
+            if(!trigger) return;
+            dd.addEventListener('mouseenter', () => {
+                if (window.matchMedia('(hover:hover)').matches) {
+                    closeAll(dd);
+                    dd.classList.add('is-open');
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+            });
+            dd.addEventListener('mouseleave', () => {
+                if (window.matchMedia('(hover:hover)').matches) {
+                    dd.classList.remove('is-open');
+                    trigger.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+    }
+</script>
+
+</body>
+</html>

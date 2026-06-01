@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - TOY SALE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;800&display=swap" rel="stylesheet">\n    <link rel="stylesheet" href="styles/admin.css">\n    <link rel="stylesheet" href="styles/footer.css">
+    
+</head>
+<body>
+
+<a href="Pagina principal.html" class="back-button">← Volver a Inicio</a>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>🛡️ Panel de Administración</h1>
+        <p>Gestiona las solicitudes de login y registro de usuarios</p>
+    </div>
+
+    <div class="admin-info">
+        <div class="info-card">
+            <h3>📋 Solicitudes Pendientes</h3>
+            <div class="number" id="totalPending">0</div>
+        </div>
+        <div class="info-card">
+            <h3>✅ Aprobadas</h3>
+            <div class="number" id="totalApproved">0</div>
+        </div>
+        <div class="info-card">
+            <h3>👥 Usuarios Activos</h3>
+            <div class="number" id="totalUsers">0</div>
+        </div>
+    </div>
+
+    <div class="requests-container">
+        
+        <div class="request-section">
+            <h2>📝 Solicitudes de Registro</h2>
+            <div id="registerRequests">
+                <div class="empty-state">
+                    <p>No hay solicitudes de registro pendientes</p>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="request-section">
+            <h2>🔐 Solicitudes de Acceso</h2>
+            <div id="loginRequests">
+                <div class="empty-state">
+                    <p>No hay solicitudes de acceso pendientes</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+    // Verificar que sea admin (contraseña simple - en producción usar autenticación real)
+    function checkAdminAccess() {
+        const adminPass = prompt('🔐 Ingresa la contraseña de administrador:');
+        if (adminPass !== 'admin123') {
+            alert('❌ Acceso denegado');
+            location.href = 'Pagina principal.html';
+        }
+    }
+
+    // Cargar solicitudes pendientes
+    function loadPendingRequests() {
+        const pendingRequests = auth.getPendingRequests();
+        
+        // Contadores
+        const totalPending = (pendingRequests.registers.filter(r => r.status === 'pending').length) + 
+                             (pendingRequests.logins.filter(r => r.status === 'pending').length);
+        const totalApproved = (pendingRequests.registers.filter(r => r.status === 'approved').length) + 
+                              (pendingRequests.logins.filter(r => r.status === 'approved').length);
+        const totalUsers = Object.keys(auth.users).length;
+
+        document.getElementById('totalPending').textContent = totalPending;
+        document.getElementById('totalApproved').textContent = totalApproved;
+        document.getElementById('totalUsers').textContent = totalUsers;
+
+        // Renderizar solicitudes de registro
+        const registerContainer = document.getElementById('registerRequests');
+        const registers = pendingRequests.registers.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+        if (registers.length === 0) {
+            registerContainer.innerHTML = '<div class="empty-state"><p>✅ No hay solicitudes de registro</p></div>';
+        } else {
+            registerContainer.innerHTML = registers.map(req => `
+                <div class="request-item ${req.status === 'approved' ? 'approved' : ''}">
+                    <div class="request-info">
+                        <h4>👤 ${req.username}</h4>
+                        <p>📧 Email: <strong>${req.email}</strong></p>
+                        <p>📅 Solicitado: ${req.timestamp}</p>
+                        <p>Estado: <strong>${req.status === 'approved' ? '✅ APROBADO' : '⏳ PENDIENTE'}</strong></p>
+                    </div>
+                    <div class="request-actions">
+                        ${req.status === 'pending' ? `
+                            <button class="btn-approve" onclick="approveRequest('${req.id}', 'register')">✅ Aprobar</button>
+                            <button class="btn-reject" onclick="rejectRequest('${req.id}', 'register')">❌ Rechazar</button>
+                        ` : `
+                            <p>✅ Aprobado</p>
+                        `}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Renderizar solicitudes de login
+        const loginContainer = document.getElementById('loginRequests');
+        const logins = pendingRequests.logins.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+        if (logins.length === 0) {
+            loginContainer.innerHTML = '<div class="empty-state"><p>✅ No hay solicitudes de acceso</p></div>';
+        } else {
+            loginContainer.innerHTML = logins.map(req => `
+                <div class="request-item ${req.status === 'approved' ? 'approved' : ''}">
+                    <div class="request-info">
+                        <h4>🔑 ${req.username}</h4>
+                        <p>📅 Intentó acceder: ${req.timestamp}</p>
+                        <p>Estado: <strong>${req.status === 'approved' ? '✅ APROBADO' : '⏳ PENDIENTE'}</strong></p>
+                    </div>
+                    <div class="request-actions">
+                        ${req.status === 'pending' ? `
+                            <button class="btn-approve" onclick="approveRequest('${req.id}', 'login')">✅ Aprobar</button>
+                            <button class="btn-reject" onclick="rejectRequest('${req.id}', 'login')">❌ Rechazar</button>
+                        ` : `
+                            <p>✅ Aprobado</p>
+                        `}
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+
+    // Aprobar solicitud
+    function approveRequest(requestId, type) {
+        const result = auth.approvePending(requestId, type);
+        showNotif(result.msg);
+        loadPendingRequests();
+    }
+
+    // Rechazar solicitud
+    function rejectRequest(requestId, type) {
+        if (confirm('¿Estás seguro de que quieres rechazar esta solicitud?')) {
+            const result = auth.rejectPending(requestId, type);
+            showNotif(result.msg);
+            loadPendingRequests();
+        }
+    }
+
+    // Mostrar notificación
+    function showNotif(text) {
+        alert(text);
+    }
+
+    // Verificar acceso al cargar
+    window.addEventListener('load', () => {
+        checkAdminAccess();
+        loadPendingRequests();
+        setInterval(loadPendingRequests, 5000); // Actualizar cada 5 segundos
+    });
+</script>
+
+<footer>
+    <div class="footer-col">
+        <h4>🎁 Toy Sale</h4>
+        <p>Haciendo del mundo un lugar más divertido, un juguete a la vez. Calidad y seguridad garantizada desde 2010.</p>
+        <p>Ofrecemos juguetes educativos y joyería premium para todas las edades.</p>
+    </div>
+    <div class="footer-col">
+        <h4>📋 Enlaces Útiles</h4>
+        <p>→ Sobre Nosotros</p>
+        <p>→ Políticas de Envío</p>
+        <p>→ Garantía de Fábrica</p>
+        <p>→ Preguntas Frecuentes</p>
+        <p>→ Cambios y Devoluciones</p>
+    </div>
+    <div class="footer-col">
+        <h4>📞 Contacto</h4>
+        <p>Email: info@toysale.com</p>
+        <p>Tel: +1 (555) 123-4567</p>
+        <p>Horario: Lun-Vie 8AM-6PM</p>
+        <p>Sábado: 9AM-4PM</p>
+        <p>Domingo: Cerrado</p>
+    </div>
+    <div class="footer-col">
+        <h4>📱 Síguenos</h4>
+        <p>🌐 Facebook: @toysale</p>
+        <p>📷 Instagram: @toysale_official</p>
+        <p>🐦 Twitter: @toy_sale</p>
+        <p>▶️ YouTube: Toy Sale Channel</p>
+    </div>
+    <div class="footer-col">
+        <h4>💌 Newsletter</h4>
+        <p>Recibe ofertas exclusivas y novedades cada semana.</p>
+        <input type="email" placeholder="Tu email">
+        <button>Suscribirse</button>
+    </div>
+    <div>
+        <p>&copy; 2026 Toy Sale Global Inc | Andy Tubac. Todos los derechos reservados.</p>
+        <p>→ <span>Términos de Servicio</span> | <span>Política de Privacidad</span> | <span>Política de Cookies</span></p>
+    </div> 
+</footer>
+
+
+
+</body>
+</html>
+

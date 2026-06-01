@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"name": "Paginaweb",
+			"path": "."
+		},
+		{
+			"name": "Img",
+			"path": "../Img"
+		}
+	],
+	"settings": {}
+}
